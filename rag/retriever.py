@@ -1,8 +1,13 @@
-from typing import List, Dict
-from rag.embeddings import embed_query
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
+import numpy as np
+
 from rag.schemas import Chunk
-from rag.vector_store import VectorStore
-from rag.bm25 import BM25Store
+
+if TYPE_CHECKING:
+    from rag.bm25 import BM25Store
+    from rag.vector_store import VectorStore
 
 
 def reciprocal_rank_fusion(vector_hits, bm25_hits, k: int = 60):
@@ -18,12 +23,29 @@ def reciprocal_rank_fusion(vector_hits, bm25_hits, k: int = 60):
 
 
 class HybridRetriever:
-    def __init__(self, vector_store: VectorStore, bm25_store: BM25Store):
+    def __init__(
+        self,
+        vector_store: "VectorStore",
+        bm25_store: "BM25Store",
+        embed_query_fn: Callable[[str], np.ndarray] | None = None,
+    ):
         self.vector_store = vector_store
         self.bm25_store = bm25_store
+        self._embed_query_fn = embed_query_fn
 
-    def retrieve(self, query: str, top_k_vector=10, top_k_bm25=10, top_k_fused=10) -> List[Dict]:
-        q_emb = embed_query(query)
+    def _embed_query(self, query: str) -> np.ndarray:
+        if self._embed_query_fn is not None:
+            return self._embed_query_fn(query)
+
+        from rag.embeddings import embed_query
+
+        return embed_query(query)
+
+    def retrieve(self, query: str, top_k_vector=10, top_k_bm25=10, top_k_fused=10) -> list[dict]:
+        if not query.strip():
+            return []
+
+        q_emb = self._embed_query(query)
 
         vector_hits = self.vector_store.search(q_emb, top_k=top_k_vector)
         bm25_hits = self.bm25_store.search(query, top_k=top_k_bm25)
@@ -33,10 +55,12 @@ class HybridRetriever:
         results = []
         for idx, fusion_score in fused:
             chunk: Chunk = self.vector_store.chunks[idx]
-            results.append({
-                "idx": idx,
-                "fusion_score": float(fusion_score),
-                "chunk": chunk,
-            })
+            results.append(
+                {
+                    "idx": idx,
+                    "fusion_score": float(fusion_score),
+                    "chunk": chunk,
+                }
+            )
 
         return results

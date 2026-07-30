@@ -1,4 +1,5 @@
-from sentence_transformers import SentenceTransformer, CrossEncoder
+from sentence_transformers import CrossEncoder, SentenceTransformer
+
 from rag.config import settings
 
 _embedder = None

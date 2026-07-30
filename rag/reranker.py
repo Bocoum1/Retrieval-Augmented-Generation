@@ -1,17 +1,22 @@
-from typing import List, Dict
-from rag.embeddings import get_reranker
-
-
-def rerank(query: str, candidates: List[Dict], top_k: int = 4) -> List[Dict]:
+def rerank(
+    query: str,
+    candidates: list[dict],
+    top_k: int = 4,
+    reranker_model=None,
+) -> list[dict]:
     if not candidates:
         return []
 
-    reranker = get_reranker()
+    if reranker_model is None:
+        from rag.embeddings import get_reranker
+
+        reranker_model = get_reranker()
+
     pairs = [[query, item["chunk"].content] for item in candidates]
-    scores = reranker.predict(pairs)
+    scores = reranker_model.predict(pairs)
 
     reranked = []
-    for score, item in zip(scores, candidates):
+    for score, item in zip(scores, candidates, strict=True):
         row = item.copy()
         row["rerank_score"] = float(score)
         reranked.append(row)

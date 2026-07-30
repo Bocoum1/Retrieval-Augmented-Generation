@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "local-hybrid-rag"
+version = "0.2.0"
+description = "A transparent local-first RAG application with hybrid retrieval and reranking."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "faiss-cpu>=1.9,<2",
+    "numpy>=1.26,<3",
+    "pypdf>=5,<7",
+    "python-docx>=1.1,<2",
+    "python-dotenv>=1.0,<2",
+    "rank-bm25>=0.2.2,<1",
+    "requests>=2.32,<3",
+    "sentence-transformers>=3.3,<6",
+    "streamlit>=1.40,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8,<10",
+    "ruff>=0.9,<1",
+]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+
+[tool.setuptools.packages.find]
+include = ["rag*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "UP"]

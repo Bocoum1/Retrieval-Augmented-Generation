@@ -1,25 +1,50 @@
-from typing import List
-from rag.schemas import DocumentUnit, Chunk
 from rag.config import settings
+from rag.schemas import Chunk, DocumentUnit
 
 
-def chunk_text(text: str, chunk_size: int, overlap: int) -> List[str]:
-    text = text.strip()
-    if not text:
+def chunk_text(text: str, chunk_size: int, overlap: int) -> list[str]:
+    """Split text on word boundaries with a character-based overlap."""
+    if chunk_size <= 0:
+        raise ValueError("chunk_size doit être strictement positif")
+    if overlap < 0 or overlap >= chunk_size:
+        raise ValueError("overlap doit être compris entre 0 et chunk_size - 1")
+
+    words = text.split()
+    if not words:
         return []
 
     chunks = []
-    step = max(1, chunk_size - overlap)
+    start = 0
 
-    for i in range(0, len(text), step):
-        chunk = text[i:i + chunk_size].strip()
-        if chunk:
-            chunks.append(chunk)
+    while start < len(words):
+        end = start
+        current_size = 0
+
+        while end < len(words):
+            separator_size = 1 if end > start else 0
+            candidate_size = current_size + separator_size + len(words[end])
+            if current_size and candidate_size > chunk_size:
+                break
+            current_size = candidate_size
+            end += 1
+
+        chunks.append(" ".join(words[start:end]))
+        if end >= len(words):
+            break
+
+        next_start = end
+        overlap_size = 0
+        while next_start > start and overlap_size < overlap:
+            next_start -= 1
+            overlap_size += len(words[next_start]) + 1
+
+        # Always advance, including when a single word is larger than chunk_size.
+        start = max(start + 1, next_start)
 
     return chunks
 
 
-def build_chunks(documents: List[DocumentUnit]) -> List[Chunk]:
+def build_chunks(documents: list[DocumentUnit]) -> list[Chunk]:
     chunks = []
 
     for doc in documents:
