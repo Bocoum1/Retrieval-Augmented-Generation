@@ -127,15 +127,3 @@ La suite couvre actuellement le chunking, la mémoire bornée, la construction d
 contexte, le filtrage des citations, la fusion des classements, le retrieval hybride
 et le reranking. La CI GitHub exécute automatiquement le lint et les tests sur chaque
 push et chaque pull request vers `main`.
-
-## Limites et prochaines étapes
-
-Cette version est un socle local-first solide, mais pas encore un service RAG
-multi-utilisateur de production. Les prochains paliers sont :
-
-- construire un jeu d'évaluation versionné et mesurer `Hit@k`, MRR et fidélité ;
-- ajouter la reformulation des questions de suivi avant le retrieval ;
-- persister et versionner les index documentaires ;
-- ajouter le streaming des réponses dans l'interface ;
-- conteneuriser l'application et Ollama ;
-- intégrer observabilité, authentification et ingestion asynchrone.
