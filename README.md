@@ -12,6 +12,16 @@ Le projet privilégie la compréhension et la fiabilité : les étapes du pipeli
 séparées, les passages retrouvés restent inspectables et les réponses renvoient vers
 les fichiers et pages effectivement cités.
 
+## Démonstration vidéo
+
+https://github.com/user-attachments/assets/eb0eabea-0ae8-45e8-9321-37adf87b2858
+
+Durée : 45 secondes, sans son.
+
+Poser des questions à ses documents, retrouver les passages utiles et consulter
+les sources des réponses. Capture de l'application avec Mistral ; les temps
+d'attente sont raccourcis au montage.
+
 ## Fonctionnalités
 
 - Import de plusieurs documents PDF, DOCX et TXT.
