@@ -2,7 +2,9 @@ import pytest
 
 from rag.chunking import chunk_text
 
+########## CONTROLES DU DECOUPAGE ##########
 
+# Verifier que les mots restent entiers et que deux passages partagent du contexte.
 def test_chunk_text_preserves_word_boundaries_and_overlap():
     chunks = chunk_text(
         "alpha beta gamma delta epsilon",

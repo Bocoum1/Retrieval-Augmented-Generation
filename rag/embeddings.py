@@ -2,6 +2,9 @@ from sentence_transformers import CrossEncoder, SentenceTransformer
 
 from rag.config import settings
 
+########## CHARGEMENT DES MODELES ##########
+
+# Charger les modeles au premier appel et les reutiliser dans le meme processus.
 _embedder = None
 _reranker = None
 
@@ -20,6 +23,9 @@ def get_reranker() -> CrossEncoder:
     return _reranker
 
 
+########## REPRESENTATION VECTORIELLE ##########
+
+# Normaliser les vecteurs pour comparer leur direction avec le produit scalaire FAISS.
 def embed_texts(texts):
     model = get_embedder()
     return model.encode(
@@ -29,5 +35,6 @@ def embed_texts(texts):
     )
 
 
+# La question utilise le meme modele que les passages et conserve la forme (1, dimension).
 def embed_query(query: str):
     return embed_texts([query])

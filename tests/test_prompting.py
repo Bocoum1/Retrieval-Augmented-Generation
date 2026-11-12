@@ -1,7 +1,9 @@
 from rag.prompting import build_context, build_prompt, cited_sources
 from rag.schemas import Chunk
 
+########## CONTEXTE ET CITATIONS ##########
 
+# Fabriquer de petits passages pour tester les sources sans charger de documents.
 def candidate(
     index: int,
     source: str,
@@ -49,6 +51,7 @@ def test_prompt_marks_document_content_as_untrusted():
     assert "Quelle conclusion ?" in prompt
 
 
+# Un texte documentaire ne doit pas fermer lui-meme la balise qui l'encadre.
 def test_build_context_escapes_source_delimiters_from_documents():
     context, _ = build_context(
         [

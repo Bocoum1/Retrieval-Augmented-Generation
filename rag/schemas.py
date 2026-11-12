@@ -1,7 +1,9 @@
 from dataclasses import asdict, dataclass
 from typing import Any
 
+########## STRUCTURE DES DONNEES ##########
 
+# Texte extrait avant decoupage : une page PDF ou le contenu d'un fichier Word/TXT.
 @dataclass
 class DocumentUnit:
     text: str
@@ -10,6 +12,7 @@ class DocumentUnit:
     doc_type: str
 
 
+# Passage indexe avec ses metadonnees pour remonter au document d'origine.
 @dataclass
 class Chunk:
     chunk_id: str

@@ -4,7 +4,9 @@ from rank_bm25 import BM25Okapi
 
 from rag.schemas import Chunk
 
+########## RECHERCHE PAR MOTS-CLES ##########
 
+# Appliquer la meme normalisation aux documents et aux questions.
 def tokenize(text: str) -> list[str]:
     return re.findall(r"\b\w+\b", text.casefold(), flags=re.UNICODE)
 
@@ -19,5 +21,6 @@ class BM25Store:
         query_tokens = tokenize(query)
         scores = self.bm25.get_scores(query_tokens)
 
+        # Garder l'indice de chaque passage pour fusionner ensuite avec les resultats FAISS.
         ranked = sorted(list(enumerate(scores)), key=lambda x: x[1], reverse=True)
         return ranked[:top_k]

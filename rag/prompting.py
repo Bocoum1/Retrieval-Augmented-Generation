@@ -3,7 +3,9 @@ from html import escape
 
 from rag.config import settings
 
+########## CONSTRUCTION DU CONTEXTE ##########
 
+# Numeroter les passages retenus pour relier les references [1], [2] aux sources.
 def build_context(reranked_docs: list[dict]) -> tuple[str, list[str]]:
     parts = []
     citations = []
@@ -12,6 +14,7 @@ def build_context(reranked_docs: list[dict]) -> tuple[str, list[str]]:
     for i, item in enumerate(reranked_docs, start=1):
         chunk = item["chunk"]
         citation = f"[{i}] {chunk.source}" + (f", page {chunk.page}" if chunk.page else "")
+        # Echapper les caracteres speciaux du nom et du texte avant leur insertion.
         safe_source = escape(chunk.source)
         safe_content = escape(chunk.content)
         block = (
@@ -23,6 +26,7 @@ def build_context(reranked_docs: list[dict]) -> tuple[str, list[str]]:
             "</source>"
         )
 
+        # Arreter avant un bloc trop long plutot que couper un passage au milieu.
         if total_chars + len(block) > settings.max_context_chars:
             break
 
@@ -33,6 +37,9 @@ def build_context(reranked_docs: list[dict]) -> tuple[str, list[str]]:
     return "\n\n".join(parts), citations
 
 
+########## REFERENCES DANS LA REPONSE ##########
+
+# Ce filtre verifie les numeros cites, pas si le passage justifie vraiment l'affirmation.
 def cited_sources(answer: str, citations: list[str]) -> list[str]:
     """Return only sources explicitly referenced by [n] in the answer."""
     referenced = {
@@ -43,6 +50,9 @@ def cited_sources(answer: str, citations: list[str]) -> list[str]:
     return [citations[index - 1] for index in sorted(referenced)]
 
 
+########## CONSIGNES POUR LA GENERATION ##########
+
+# Separer consignes, historique et sources ; ces consignes ne garantissent pas la reponse.
 def build_prompt(question: str, context: str, history: str) -> str:
     return f"""
 Tu es un assistant documentaire précis et factuel.

@@ -1,6 +1,8 @@
 from rag.config import settings
 
+########## HISTORIQUE RECENT ##########
 
+# Historique textuel transmis au prompt, distinct des messages affiches dans l'interface.
 def append_history(
     history: str,
     user_msg: str,
@@ -16,9 +18,11 @@ def append_history(
 
     turns = [turn for turn in history.split("\n\n") if turn.strip()]
     turns.append(new_turn)
+    # Garder d'abord les derniers echanges, puis appliquer la limite de caracteres.
     bounded = "\n\n".join(turns[-turn_limit:])
 
     if len(bounded) <= char_limit:
         return bounded
 
+    # Cette derniere coupe peut tronquer le debut du plus ancien echange conserve.
     return bounded[-char_limit:].lstrip()

@@ -1,6 +1,8 @@
 from rag.memory import append_history
 
+########## LIMITES DE L'HISTORIQUE ##########
 
+# Les anciens echanges doivent sortir du contexte quand la limite est atteinte.
 def test_append_history_keeps_only_latest_turns():
     history = ""
     for index in range(4):

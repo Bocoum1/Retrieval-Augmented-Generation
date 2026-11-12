@@ -1,6 +1,7 @@
 from rag.config import settings
 from rag.schemas import Chunk, DocumentUnit
 
+########## DECOUPAGE EN PASSAGES ##########
 
 def chunk_text(text: str, chunk_size: int, overlap: int) -> list[str]:
     """Split text on word boundaries with a character-based overlap."""
@@ -20,6 +21,7 @@ def chunk_text(text: str, chunk_size: int, overlap: int) -> list[str]:
         end = start
         current_size = 0
 
+        # La taille est mesuree en caracteres, espaces compris, sans couper les mots.
         while end < len(words):
             separator_size = 1 if end > start else 0
             candidate_size = current_size + separator_size + len(words[end])
@@ -32,18 +34,22 @@ def chunk_text(text: str, chunk_size: int, overlap: int) -> list[str]:
         if end >= len(words):
             break
 
+        # Reprendre la fin du passage pour garder du contexte entre deux morceaux.
         next_start = end
         overlap_size = 0
         while next_start > start and overlap_size < overlap:
             next_start -= 1
             overlap_size += len(words[next_start]) + 1
 
-        # Always advance, including when a single word is larger than chunk_size.
+        # Toujours avancer, meme si un seul mot depasse la taille demandee.
         start = max(start + 1, next_start)
 
     return chunks
 
 
+########## CONSERVATION DES SOURCES ##########
+
+# Chaque passage garde le fichier, la page et sa position dans l'unite d'origine.
 def build_chunks(documents: list[DocumentUnit]) -> list[Chunk]:
     chunks = []
 

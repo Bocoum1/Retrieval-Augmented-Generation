@@ -7,6 +7,7 @@ import numpy as np
 from rag.embeddings import embed_texts
 from rag.schemas import Chunk
 
+########## INDEX VECTORIEL FAISS ##########
 
 class VectorStore:
     def __init__(self):
@@ -20,6 +21,8 @@ class VectorStore:
         embeddings = embed_texts(texts).astype("float32")
         dim = embeddings.shape[1]
 
+        # Avec des vecteurs normalises, le produit scalaire correspond au cosinus.
+        # IndexFlatIP compare la question a tous les vecteurs, sans approximation.
         self.index = faiss.IndexFlatIP(dim)
         self.index.add(embeddings)
 
@@ -31,10 +34,14 @@ class VectorStore:
 
         results = []
         for score, idx in zip(scores[0], indices[0], strict=True):
+            # FAISS renvoie -1 pour les places sans resultat quand top_k est trop grand.
             if idx != -1:
                 results.append((int(idx), float(score)))
         return results
 
+    ########## SAUVEGARDE ET RECHARGEMENT ##########
+
+    # Les vecteurs et les metadonnees sont sauvegardes separement, dans le meme ordre.
     def save(self, index_path: Path, meta_path: Path) -> None:
         if self.index is None:
             raise ValueError("Index non initialisé")
@@ -49,4 +56,5 @@ class VectorStore:
         with open(meta_path, encoding="utf-8") as f:
             data = json.load(f)
 
+        # L'indice renvoye par FAISS doit toujours designer le passage correspondant.
         self.chunks = [Chunk(**item) for item in data]

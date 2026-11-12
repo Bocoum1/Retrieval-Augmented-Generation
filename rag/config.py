@@ -4,6 +4,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+# Charger le fichier .env sans remplacer les variables deja presentes dans l'environnement.
 load_dotenv()
 
 
@@ -17,6 +18,9 @@ def _env_float(name: str, default: float) -> float:
     return float(value) if value is not None else default
 
 
+########## PARAMETRES DU RAG ##########
+
+# Configuration commune, figee apres sa creation. Les choix de session sont geres a part.
 @dataclass(frozen=True)
 class Settings:
     embed_model_name: str
@@ -24,9 +28,11 @@ class Settings:
     ollama_url: str
     ollama_model: str
 
+    # Tailles en caracteres, et non en tokens du modele.
     chunk_size: int
     chunk_overlap: int
 
+    # Nombre de passages conserves a chaque etape de la recherche.
     top_k_vector: int
     top_k_bm25: int
     top_k_fused: int
@@ -43,6 +49,7 @@ class Settings:
     ollama_timeout_seconds: int
     ollama_temperature: float
 
+    # Les variables d'environnement prennent le dessus sur les valeurs par defaut.
     @classmethod
     def from_env(cls) -> "Settings":
         data_dir = Path(os.getenv("RAG_DATA_DIR", "data"))
@@ -77,6 +84,7 @@ class Settings:
             ollama_temperature=_env_float("OLLAMA_TEMPERATURE", 0.0),
         )
 
+    # Creation explicite des dossiers ; cette methode n'est pas appelee a l'import.
     def ensure_dirs(self) -> None:
         self.data_dir.mkdir(parents=True, exist_ok=True)
         self.index_dir.mkdir(parents=True, exist_ok=True)

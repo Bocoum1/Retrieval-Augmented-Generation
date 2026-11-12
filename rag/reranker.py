@@ -1,3 +1,6 @@
+########## RECLASSEMENT DES PASSAGES ##########
+
+# Le cross-encoder evalue ensemble la question et chaque passage deja retrouve.
 def rerank(
     query: str,
     candidates: list[dict],
@@ -17,9 +20,11 @@ def rerank(
 
     reranked = []
     for score, item in zip(scores, candidates, strict=True):
+        # Ajouter le nouveau score sans modifier les resultats de la recherche initiale.
         row = item.copy()
         row["rerank_score"] = float(score)
         reranked.append(row)
 
+    # Seuls les meilleurs candidats de cette seconde etape seront proposes au contexte.
     reranked.sort(key=lambda x: x["rerank_score"], reverse=True)
     return reranked[:top_k]

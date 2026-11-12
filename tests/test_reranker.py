@@ -1,7 +1,9 @@
 from rag.reranker import rerank
 from rag.schemas import Chunk
 
+########## ORDRE APRES RECLASSEMENT ##########
 
+# Des scores fixes permettent de tester le tri sans telecharger le cross-encoder.
 class FakeReranker:
     def predict(self, pairs):
         assert len(pairs) == 2

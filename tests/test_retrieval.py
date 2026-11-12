@@ -3,6 +3,7 @@ import numpy as np
 from rag.retriever import HybridRetriever, reciprocal_rank_fusion
 from rag.schemas import Chunk
 
+########## RECHERCHE HYBRIDE SANS MODELE EXTERNE ##########
 
 def make_chunk(index: int) -> Chunk:
     return Chunk(
@@ -15,6 +16,7 @@ def make_chunk(index: int) -> Chunk:
     )
 
 
+# Resultats fixes pour isoler la logique de fusion, sans charger FAISS ni les embeddings.
 class FakeVectorStore:
     def __init__(self):
         self.chunks = [make_chunk(index) for index in range(3)]
@@ -30,6 +32,7 @@ class FakeBM25Store:
         return [(1, 8.0), (2, 4.0)][:top_k]
 
 
+# Le passage 1 apparait dans les deux listes : ses contributions doivent se cumuler.
 def test_reciprocal_rank_fusion_rewards_results_from_both_rankings():
     fused = reciprocal_rank_fusion(
         [(0, 0.9), (1, 0.8)],
